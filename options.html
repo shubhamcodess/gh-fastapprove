@@ -1,1 +1,26 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="options.css"><title>Gateboard — Settings</title></head><body><main><div class="badge">Gateboard</div><h1>Authentication & security</h1><p class="intro">Gateboard keeps its Personal Access Token in an encrypted local vault. The vault is unlocked only for the current browser session and is never displayed again after saving.</p><section class="card"><h2>Personal Access Token vault</h2><p id="vault-state" class="help">Checking vault status…</p><label for="token">Fine-grained GitHub token</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><label for="passphrase">Vault passphrase</label><input id="passphrase" type="password" autocomplete="new-password" spellcheck="false" placeholder="Use a strong passphrase"><p class="help">Required repository permissions: <strong>Actions: Read-only</strong> and <strong>Deployments: Read and write</strong>. Your passphrase is not saved by Gateboard.</p><div class="actions"><button id="save">Encrypt & save token</button><button id="unlock" class="secondary">Unlock vault</button><button id="lock" class="secondary">Lock</button><button id="remove" class="danger">Remove token</button></div><p id="notice" role="status"></p></section><section class="card muted"><h2>GitHub App sign-in</h2><p>Production GitHub App sign-in requires a Gateboard service URL and a registered GitHub App. This build keeps PAT vault mode as the active offline mode; configure the service before switching teams to GitHub App authentication.</p><label for="service-url">Gateboard service URL</label><input id="service-url" type="url" autocomplete="url" placeholder="https://gateboard.example.com"><button id="save-service" class="secondary">Save service configuration</button></section><section class="card"><h2>Local activity ledger</h2><p>Your last 500 Gateboard security and deployment-review events are stored locally, without tokens or workflow secrets.</p><button id="view-ledger" class="secondary">Open activity ledger</button></section><p class="warning">Gateboard cannot bypass GitHub protection rules, reviewer eligibility, or self-review restrictions.</p></main><script src="options.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="options.css"><title>Fast Approve — Token settings</title></head>
+<body><main>
+  <div class="badge">Fast Approve</div><h1>GitHub token vault</h1>
+  <p class="intro">Connect directly to GitHub with a fine-grained personal access token. No Fast Approve account or server is required.</p>
+  <section class="card" aria-label="Vault status">
+    <p id="vault-state" role="status">Checking vault status…</p>
+    <p id="legacy-note" hidden>An older version left a plaintext token in browser storage. It is no longer used. Saving a new token removes it; you can also clear it now. Consider revoking the old token in GitHub.</p>
+    <div class="actions"><button id="lock" class="secondary" hidden>Lock now</button><button id="remove" class="danger" hidden>Remove saved token</button><button id="clear-legacy" class="secondary" hidden>Clear old plaintext token</button></div>
+  </section>
+  <form id="unlock-form" class="card" hidden>
+    <h2>Unlock vault</h2><label for="unlock-passphrase">Vault passphrase</label><input id="unlock-passphrase" type="password" maxlength="512" autocomplete="current-password" required>
+    <button type="submit">Unlock and verify</button>
+  </form>
+  <form id="save-form" class="card">
+    <h2 id="save-heading">Add a token</h2>
+    <p class="help">In GitHub, create a fine-grained token with an expiration date. Select only the repositories you review and grant <strong>Actions: Read-only</strong> and <strong>Deployments: Read and write</strong>.</p>
+    <label for="token">Fine-grained personal access token</label><input id="token" type="password" maxlength="530" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
+    <label for="passphrase">New vault passphrase</label><input id="passphrase" type="password" minlength="12" maxlength="512" autocomplete="new-password" aria-describedby="pass-help" required>
+    <p class="help" id="pass-help">Use at least 12 characters. Fast Approve cannot recover this passphrase. If you forget it, remove the vault and save a replacement token.</p>
+    <button type="submit">Verify, encrypt, and save</button>
+  </form>
+  <p id="notice" role="status"></p>
+  <footer><button id="view-ledger" class="secondary">Open local activity ledger</button></footer>
+</main><script src="options.js"></script></body></html>

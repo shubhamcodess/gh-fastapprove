@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="365" viewBox="0 0 960 365" role="img" aria-labelledby="title desc">
+  <title id="title">Fast Approve deployment queue</title>
+  <desc id="desc">Illustration of two example repositories, with deployment approvals grouped by repository.</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#161f2d"/><stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#263242" opacity=".42"/></pattern>
+  </defs>
+  <rect x="1" y="1" width="958" height="363" rx="22" fill="url(#canvas)" stroke="#30363d"/>
+  <rect x="2" y="2" width="956" height="361" rx="21" fill="url(#grid)"/>
+  <g font-family="system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+    <rect x="39" y="36" width="42" height="42" rx="12" fill="#17402b" stroke="#238636"/>
+    <path d="m51 58 6 6 12-14" fill="none" stroke="#7ee787" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="94" y="54" fill="#7ee787" font-size="12" font-weight="700" letter-spacing="2">FAST APPROVE</text>
+    <text x="94" y="77" fill="#e6edf3" font-size="22" font-weight="700">Deployment approvals</text>
+    <text x="921" y="59" text-anchor="end" fill="#a5afbc" font-size="12" letter-spacing="1">ILLUSTRATED PREVIEW</text>
+    <g transform="translate(39 115)">
+      <rect width="431" height="211" rx="13" fill="#161b22" stroke="#30363d"/>
+      <text x="20" y="31" fill="#a5afbc" font-size="13">example / storefront</text>
+      <path d="M0 49h431" stroke="#30363d"/>
+      <text x="20" y="82" fill="#e6edf3" font-size="20" font-weight="700">Deploy storefront</text>
+      <text x="20" y="106" fill="#a5afbc" font-size="14">main · Production</text>
+      <rect x="20" y="122" width="155" height="26" rx="13" fill="#422f0b"/>
+      <circle cx="34" cy="135" r="4" fill="#e3b341"/>
+      <text x="45" y="140" fill="#f2cc60" font-size="13">Waiting for review</text>
+      <rect x="20" y="164" width="112" height="32" rx="7" fill="#1a7f37"/>
+      <text x="76" y="185" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Approve</text>
+      <rect x="143" y="164" width="72" height="32" rx="7" fill="#21262d" stroke="#484f58"/>
+      <text x="179" y="185" text-anchor="middle" fill="#ff9b92" font-size="14" font-weight="600">Deny</text>
+    </g>
+    <g transform="translate(489 115)">
+      <rect width="431" height="211" rx="13" fill="#161b22" stroke="#30363d"/>
+      <text x="20" y="31" fill="#a5afbc" font-size="13">example / platform</text>
+      <path d="M0 49h431" stroke="#30363d"/>
+      <text x="20" y="82" fill="#e6edf3" font-size="20" font-weight="700">Publish platform API</text>
+      <text x="20" y="106" fill="#a5afbc" font-size="14">release · Staging</text>
+      <rect x="20" y="122" width="155" height="26" rx="13" fill="#422f0b"/>
+      <circle cx="34" cy="135" r="4" fill="#e3b341"/>
+      <text x="45" y="140" fill="#f2cc60" font-size="13">Waiting for review</text>
+      <rect x="20" y="164" width="234" height="32" rx="7" fill="#21262d" stroke="#484f58"/>
+      <text x="31" y="185" fill="#e6edf3" font-size="14" font-weight="600">Confirm approval?</text>
+      <rect x="170" y="168" width="32" height="24" rx="5" fill="#1a7f37"/>
+      <text x="186" y="185" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">✓</text>
+      <rect x="211" y="168" width="32" height="24" rx="5" fill="#30363d"/>
+      <text x="227" y="185" text-anchor="middle" fill="#e6edf3" font-size="17">×</text>
+    </g>
+  </g>
+</svg>

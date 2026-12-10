@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Action Approval Tiles",
-  "version": "1.2.0",
+  "name": "Fast Approve",
+  "version": "1.2.1",
   "description": "Turn pending GitHub Actions deployment approvals into one-screen tiles.",
   "permissions": [
     "storage"
@@ -29,7 +29,7 @@
     }
   ],
   "action": {
-    "default_title": "Action Approval Tiles",
+    "default_title": "Fast Approve",
     "default_popup": "popup.html"
   },
   "options_ui": {

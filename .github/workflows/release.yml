@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build, verify, and publish release assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Run verification suite
+        run: npm run verify
+      - name: Validate release tag and version
+        run: node scripts/package.mjs --tag "$GITHUB_REF_NAME"
+      - name: Validate browser packages and checksums
+        run: npm run validate:packages
+      - name: Check public release prerequisites
+        run: npm run validate:release
+      - name: Publish release with verified bundles and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          dist/fast-approve-chromium.zip
+          dist/fast-approve-safari-temporary-source.zip
+          dist/SHA256SUMS.txt
+          dist/release-manifest.json
+          --verify-tag
+          --title "Fast Approve $GITHUB_REF_NAME"
+          --generate-notes
+          --latest
