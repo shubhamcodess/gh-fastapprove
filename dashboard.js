@@ -29,7 +29,7 @@ async function submitReview(row) {
   if (!selectable.length || !decision) return;
   const confirm = row.querySelector(".confirm");
   confirm.disabled = true; confirm.textContent = "…";
-  const result = await send({ type: "reviewDeployment", state: decision, owner: card.dataset.owner, repo: card.dataset.repo, runId: item.id, environmentIds: selectable.map((entry) => entry.environment.id) });
+  const result = await send({ type: "reviewDeployment", state: decision, sessionId: last.sessionId, owner: card.dataset.owner, repo: card.dataset.repo, runId: item.id, environmentIds: selectable.map((entry) => entry.environment.id) });
   if (!result?.ok) { row.innerHTML = actionButtons(); bindReviewActions(row); status(result?.error || "Deployment review failed.", "error"); return; }
   card.classList.add("approved");
   row.innerHTML = `<span class="approved-text">${decision === "approved" ? "✓ Approval submitted" : "× Deployment denied"}</span>`;
@@ -46,7 +46,10 @@ async function load(force = false) {
   document.querySelector("#refresh").disabled = true;
   const result = await send({ type: "globalApprovalQueue", force });
   document.querySelector("#refresh").disabled = false;
-  if (!result?.ok) { status(result?.error || "Could not load approvals.", "error"); return; }
+  if (!result?.ok) {
+    if (["vault_locked", "session_changed", "invalid_token"].includes(result?.code)) { last = { groups: [] }; document.querySelector("#groups").replaceChildren(); }
+    status(result?.error || "Could not load approvals.", "error"); return;
+  }
   last = result; render(result.groups);
   const total = result.groups.reduce((count, group) => count + group.approvals.length, 0);
   const skipped = result.skippedRepos ? `; ${result.skippedRepos} unavailable repo${result.skippedRepos === 1 ? "" : "s"} skipped` : "";

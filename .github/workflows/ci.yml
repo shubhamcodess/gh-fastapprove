@@ -1,18 +1,50 @@
-name: Verify extension
+name: CI
+
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  verify-and-package:
+    name: Verify and package browser builds
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 20
           cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run verify
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Run verification suite
+        run: npm run verify
+      - name: Build distributable packages
+        run: npm run package
+      - name: Validate browser packages and checksums
+        run: npm run validate:packages
+      - name: Upload CI browser packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fast-approve-${{ github.sha }}
+          path: |
+            dist/fast-approve-chromium.zip
+            dist/fast-approve-safari-temporary-source.zip
+            dist/SHA256SUMS.txt
+            dist/release-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

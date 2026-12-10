@@ -1,31 +1,61 @@
 const $ = (selector) => document.querySelector(selector);
 const send = (message) => new Promise((resolve) => chrome.runtime.sendMessage(message, (response) => {
   const error = chrome.runtime.lastError;
-  resolve(error ? { ok: false, error: error.message } : (response || { ok: false, error: "No response from Gateboard." }));
+  resolve(error ? { ok: false, error: error.message } : (response || { ok: false, error: "No response from Fast Approve." }));
 }));
 const notice = (text, kind = "") => { const node = $("#notice"); node.className = kind; node.textContent = text; };
+let expiryTimer;
+function render(state) {
+  clearTimeout(expiryTimer);
+  $("#vault-state").textContent = state.unlocked
+    ? `Connected as @${state.login}. Vault locks at ${new Date(state.expiresAt).toLocaleTimeString()}${state.memoryOnly ? " or when the extension background stops" : " or when the browser closes"}.`
+    : state.hasVault ? "Vault locked. Unlock it below to review deployments." : "No encrypted token is saved.";
+  $("#unlock-form").hidden = !state.hasVault || state.unlocked;
+  $("#lock").hidden = !state.unlocked;
+  $("#remove").hidden = !state.hasVault;
+  $("#legacy-note").hidden = $("#clear-legacy").hidden = !state.legacyTokenPresent;
+  $("#save-heading").textContent = state.hasVault ? "Replace saved token" : "Add a token";
+  if (state.unlocked) expiryTimer = setTimeout(refreshStatus, Math.max(0, state.expiresAt - Date.now()));
+}
 async function refreshStatus() {
   const result = await send({ type: "authStatus" });
-  if (!result.ok) return notice(result.error, "error");
-  $("#vault-state").textContent = result.unlocked ? "Vault unlocked for this browser session." : result.hasVault ? "Vault saved and locked. Enter your passphrase, then choose Unlock vault." : result.legacyTokenPresent ? "A legacy token was found. Enter it with a new passphrase to migrate it into the encrypted vault." : "No token vault has been configured.";
+  if (result.ok) render(result);
+  else notice(result.error, "error");
 }
-$("#save").addEventListener("click", async () => {
-  const token = $("#token").value.trim(); const passphrase = $("#passphrase").value;
-  if (!token || !passphrase) return notice("Enter both a token and a vault passphrase.", "error");
-  const result = await send({ type: "savePatVault", token, passphrase });
-  if (!result.ok) return notice(result.error, "error");
-  $("#token").value = ""; $("#passphrase").value = ""; notice("Token encrypted and vault unlocked for this session.", "success"); refreshStatus();
+let busy = false;
+async function act(message, success) {
+  if (busy) return;
+  busy = true;
+  const buttons = [...document.querySelectorAll("button")];
+  buttons.forEach((button) => { button.disabled = true; });
+  notice("Working…");
+  try {
+    const result = await send(message);
+    if (result.ok) render(result);
+    notice(result.ok ? success : result.error, result.ok ? "success" : "error");
+  } finally {
+    busy = false;
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+$("#save-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const token = $("#token").value, passphrase = $("#passphrase").value;
+  event.currentTarget.reset();
+  act({ type: "savePatVault", token, passphrase }, "Token verified, encrypted, and saved. Refresh your approval dashboard.");
 });
-$("#unlock").addEventListener("click", async () => {
-  const passphrase = $("#passphrase").value;
-  if (!passphrase) return notice("Enter your vault passphrase to unlock.", "error");
-  const result = await send({ type: "unlockPatVault", passphrase });
-  if (!result.ok) return notice(result.error, "error");
-  $("#passphrase").value = ""; notice("Vault unlocked for this browser session.", "success"); refreshStatus();
+$("#unlock-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const passphrase = $("#unlock-passphrase").value;
+  event.currentTarget.reset();
+  act({ type: "unlockPatVault", passphrase }, "Vault unlocked. Refresh your approval dashboard.");
 });
-$("#lock").addEventListener("click", async () => { await send({ type: "lockPatVault" }); notice("Vault locked."); refreshStatus(); });
-$("#remove").addEventListener("click", async () => { if (!confirm("Remove the encrypted token vault from this browser?")) return; const result = await send({ type: "removePatVault" }); notice(result.ok ? "Token vault removed." : result.error, result.ok ? "success" : "error"); refreshStatus(); });
-$("#save-service").addEventListener("click", async () => { const serviceUrl = $("#service-url").value.trim(); await chrome.storage.local.set({ githubAppServiceUrl: serviceUrl }); notice(serviceUrl ? "Service configuration saved. GitHub App sign-in is activated when the service is deployed." : "Service configuration cleared."); });
+$("#lock").addEventListener("click", () => act({ type: "lockPatVault" }, "Vault locked."));
+$("#remove").addEventListener("click", () => {
+  if (confirm("Remove the saved token from this browser? This does not revoke it in GitHub.")) act({ type: "removePatVault" }, "Saved token removed.");
+});
+$("#clear-legacy").addEventListener("click", () => act({ type: "clearLegacyPat" }, "Old plaintext token removed."));
 $("#view-ledger").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("ledger.html") }));
-chrome.storage.local.get("githubAppServiceUrl").then(({ githubAppServiceUrl = "" }) => { $("#service-url").value = githubAppServiceUrl; });
 refreshStatus();

@@ -3,6 +3,7 @@
   const AUTO_REFRESH_MS = 90_000;
   const runDetailCache = new Map();
   let loading = false;
+  let cachedSessionId;
   let lastRefreshAt = 0;
   const route = () => {
     const match = location.pathname.match(/^\/([^/]+)\/([^/]+)\/actions(?:\/|$)/);
@@ -176,7 +177,7 @@
     const confirmButton = row.querySelector(".aat-confirm-review");
     confirmButton.disabled = true;
     confirmButton.textContent = "…";
-    const result = await send({ type: "reviewDeployment", state: decision, owner: route().owner, repo: route().repo, runId: run.id, environmentIds: selectable.map((item) => item.environment.id) });
+    const result = await send({ type: "reviewDeployment", state: decision, sessionId: info.sessionId, owner: info.owner, repo: info.repo, runId: run.id, environmentIds: selectable.map((item) => item.environment.id) });
     if (!result?.ok) {
       row.innerHTML = reviewButtons();
       attachReviewControls(row, info);
@@ -199,14 +200,16 @@
     try {
       makeDashboard();
       const token = await send({ type: "hasToken" });
+      if (cachedSessionId !== token?.sessionId) runDetailCache.clear();
+      cachedSessionId = token?.sessionId;
       if (!token?.hasToken) {
-        setStatus("Add a fine-grained GitHub token to load private workflow approvals and approve from these tiles.", "warning");
-        setGrid('<div class="aat-empty"><strong>Token required</strong><p>Open Settings and add a token with repository Actions read and Deployments write access.</p><button type="button" class="btn btn-primary" id="aat-open-settings">Open settings</button></div>');
+        setStatus(token?.hasVault ? "Your token vault is locked. Unlock it in Settings, then refresh." : "Add a fine-grained GitHub token in Settings.", "warning");
+        setGrid('<div class="aat-empty"><strong>GitHub access required</strong><p>Open Settings to add or unlock your token.</p><button type="button" class="btn btn-primary" id="aat-open-settings">Open settings</button></div>');
         document.querySelector("#aat-open-settings")?.addEventListener("click", () => chrome.runtime.openOptionsPage());
         return;
       }
       setStatus("Loading up to 100 waiting workflow runs…");
-      const result = await send({ type: "waitingRuns", ...current });
+      const result = await send({ type: "waitingRuns", ...current, sessionId: token.sessionId });
       if (!result?.ok) {
         setStatus(result?.error || "Could not load workflow runs.", "error");
         setGrid('<div class="aat-empty">Check the token’s repository access and permissions, then refresh.</div>');
@@ -225,7 +228,7 @@
         const key = String(run.id);
         const cached = runDetailCache.get(key);
         if (!force && cached?.updatedAt === run.updated_at) return { run, ...cached };
-        const response = await send({ type: "pendingDeployments", ...current, runId: run.id });
+        const response = await send({ type: "pendingDeployments", ...current, sessionId: token.sessionId, runId: run.id });
         const cachedDetail = { updatedAt: run.updated_at, pending: response?.ok ? response.deployments : [], jobs: [], jobsLoaded: false };
         runDetailCache.set(key, cachedDetail);
         return { run, ...cachedDetail };
@@ -239,7 +242,7 @@
       setStatus(`Loading exact job and step progress for ${actionable.length} deployment approval${actionable.length === 1 ? "" : "s"}…`);
       const enriched = await Promise.all(actionable.map(async (item) => {
         if (!force && item.jobsLoaded) return item;
-        const response = await send({ type: "runJobs", ...current, runId: item.run.id });
+        const response = await send({ type: "runJobs", ...current, sessionId: token.sessionId, runId: item.run.id });
         const next = { ...item, jobs: response?.ok ? response.jobs : [], jobsLoaded: true };
         runDetailCache.set(String(item.run.id), { updatedAt: item.run.updated_at, pending: item.pending, jobs: next.jobs, jobsLoaded: true });
         return next;
@@ -248,7 +251,7 @@
       setGrid(enriched.map(({ run, pending, jobs }) => card(run, pending, jobs)).join(""), enriched.length);
       document.querySelectorAll(".aat-review-actions").forEach((row) => {
         const info = enriched.find(({ run }) => String(run.id) === row.dataset.runId);
-        attachReviewControls(row, info);
+        attachReviewControls(row, { ...info, ...current, sessionId: token.sessionId });
       });
     } finally {
       loading = false;

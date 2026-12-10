@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Do not file public issues for security vulnerabilities. Contact the maintainers through the support channel listed in the published store listing. Include reproduction steps, affected browser/version, and impact. Never include access tokens, repository secrets, or private workflow logs.
+Do not file public issues for security vulnerabilities. Contact a project maintainer privately. A public disclosure address has not yet been set up; it should be added here before store publication. Include reproduction steps, affected browser/version, and impact. Never include access tokens, repository secrets, or private workflow logs.
 
 ## Credential model
 
-PAT mode stores an AES-GCM encrypted vault in extension-local storage. Its passphrase is never persisted. The token is kept only in browser session storage after unlock. GitHub App mode is intended for a production Gateboard service that issues short-lived credentials; do not place a GitHub App private key in this extension.
+Fast Approve uses fine-grained PATs directly with GitHub. The vault uses AES-256-GCM and a passphrase-derived PBKDF2 key. The passphrase is not persisted. While unlocked, the plaintext token is held in extension session storage where available, otherwise in background memory. Requests require an unexpired unlock (30 minutes maximum); expired session data is discarded on next access. This protects the token at rest, not against a compromised browser or device while unlocked. Remove the vault locally and revoke the token on GitHub if it is compromised.
