@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Finalize the public privacy notice and GitHub private vulnerability reporting channel.
 - Add the MIT License for public use of Fast Approve.
 - Add CI browser-package artifacts and a tag-triggered release workflow with stable latest-release downloads and SHA-256 checksums.
 - Add Chromium and Safari temporary-source distribution bundles.

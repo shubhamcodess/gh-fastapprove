@@ -107,7 +107,7 @@ The repository queue checks for updates every 90 seconds while its tab is visibl
 - **Token destination:** Fast Approve sends the PAT directly to `api.github.com`; it does not use your browser’s GitHub login as its API credential.
 - **Local activity:** The ledger retains up to 500 local events. It does not store tokens and is not a tamper-proof audit trail.
 
-Read the [Security Policy](SECURITY.md) and [draft Privacy Notice](PRIVACY.md). Removing a saved token from Fast Approve does not revoke it in GitHub.
+Read the [Security Policy](SECURITY.md) and [Privacy Notice](PRIVACY.md). Removing a saved token from Fast Approve does not revoke it in GitHub.
 
 ## Troubleshooting
 
