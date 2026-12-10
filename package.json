@@ -1,0 +1,12 @@
+{
+  "name": "gateboard-extension",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check background.js && node --check content.js && node --check dashboard.js && node --check options.js && node --check ledger.js && node --check vault.js && node scripts/validate-manifest.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm run check && npm test"
+  },
+  "engines": { "node": ">=20" }
+}
