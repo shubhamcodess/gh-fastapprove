@@ -1,10 +1,10 @@
 import { readFile, access } from "node:fs/promises";
-const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
+const manifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const lock = JSON.parse(await readFile("package-lock.json", "utf8"));
 if (pkg.version !== manifest.version || lock.version !== manifest.version || lock.packages?.[""]?.version !== manifest.version) throw new Error("manifest, package.json, and package-lock.json versions must match.");
 if (manifest.manifest_version !== 3) throw new Error("Manifest V3 is required.");
 if (!manifest.background?.type || manifest.background.type !== "module") throw new Error("Background must run as an ES module.");
-for (const file of ["background.js", "content.js", "dashboard.js", "options.js", "ledger.js", "vault.js", "scripts/package.mjs", "scripts/validate-packages.mjs", "scripts/validate-release.mjs"]) await access(file);
-for (const path of Object.values(manifest.icons || {})) await access(path);
+for (const file of ["src/background.js", "src/content.js", "src/dashboard.js", "src/options.js", "src/ledger.js", "src/vault.js", "scripts/package.mjs", "scripts/validate-packages.mjs", "scripts/validate-release.mjs"]) await access(file);
+for (const iconPath of Object.values(manifest.icons || {})) await access(`src/${iconPath}`);
 console.log(`Manifest v${manifest.version} validated.`);

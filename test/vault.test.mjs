@@ -4,7 +4,7 @@ import { webcrypto } from "node:crypto";
 globalThis.crypto ??= webcrypto;
 globalThis.btoa ??= (value) => Buffer.from(value, "binary").toString("base64");
 globalThis.atob ??= (value) => Buffer.from(value, "base64").toString("binary");
-const { createVault, openVault } = await import("../vault.js");
+const { createVault, openVault } = await import("../src/vault.js");
 
 test("vault round-trips a token without plaintext fields", async () => {
   const vault = await createVault("github_pat_example", "correct horse battery staple");

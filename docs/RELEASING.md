@@ -6,7 +6,7 @@ Fast Approve builds downloadable bundles from a versioned Git tag. Do not push a
 
 1. Confirm the public repository is `shubhamcodess/gh-fastapprove` (or update all release links in `README.md` if its canonical path changes).
 2. The project is licensed under MIT. Finalize `PRIVACY.md` and add the private reporting contact to `SECURITY.md`; the release workflow deliberately fails while these remain placeholders/drafts.
-3. Bump the same semantic version in `manifest.json`, `package.json`, and `package-lock.json`.
+3. Bump the same semantic version in `src/manifest.json`, `package.json`, and `package-lock.json`.
 4. Update `CHANGELOG.md`, run `npm ci --ignore-scripts`, `npm run verify`, `npm run package`, `npm run validate:packages`, and `npm run validate:release`.
 5. Commit and push the release-ready changes to `main`.
 
@@ -15,7 +15,7 @@ Fast Approve builds downloadable bundles from a versioned Git tag. Do not push a
 Create a tag that exactly matches the manifest version, for example:
 
 ```bash
-VERSION="$(node -p 'require("./manifest.json").version')"
+VERSION="$(node -p 'require("./src/manifest.json").version')"
 git tag -a "v$VERSION" -m "Fast Approve v$VERSION"
 git push origin "v$VERSION"
 ```

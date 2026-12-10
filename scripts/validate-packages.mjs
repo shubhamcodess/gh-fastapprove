@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const dist = path.resolve("dist");
-const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
+const manifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
 const expectedFiles = [
   "manifest.json", "LICENSE.md", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
   "ledger.html", "ledger.js", "options.html", "options.css", "options.js", "popup.html", "popup.css",

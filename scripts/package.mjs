@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
+const manifest = JSON.parse(await readFile(path.join(root, "src", "manifest.json"), "utf8"));
 const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const lock = JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
 const expectedVersion = `v${manifest.version}`;
@@ -19,7 +19,7 @@ if (pkg.version !== manifest.version || lock.version !== manifest.version || loc
 if (tagArg && tagArg !== expectedVersion) throw new Error(`Release tag ${tagArg} does not match manifest version ${manifest.version}.`);
 
 const extensionFiles = [
-  "manifest.json", "LICENSE.md", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
+  "manifest.json", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
   "ledger.html", "ledger.js", "options.html", "options.css", "options.js", "popup.html", "popup.css",
   "popup.js", "tiles.css", "vault.js", "icons"
 ];
@@ -33,7 +33,7 @@ async function buildArchive(name, extraFiles = {}) {
   const stage = path.join(stageRoot, name);
   await mkdir(stage, { recursive: true });
   for (const relative of extensionFiles) {
-    const source = path.join(root, relative);
+    const source = path.join(root, "src", relative);
     const target = path.join(stage, relative);
     const entries = await readdir(source).catch(() => null);
     if (entries) {
@@ -43,6 +43,7 @@ async function buildArchive(name, extraFiles = {}) {
       await copyFile(source, target);
     }
   }
+  await copyFile(path.join(root, "LICENSE.md"), path.join(stage, "LICENSE.md"));
   for (const [relative, content] of Object.entries(extraFiles)) {
     await writeFile(path.join(stage, relative), content);
   }
@@ -60,7 +61,7 @@ async function buildArchive(name, extraFiles = {}) {
   await normalizeTimes(stage);
   const archiveName = `${name}.zip`;
   const archivePath = path.join(dist, archiveName);
-  execFileSync("zip", ["-X", "-q", "-r", archivePath, ...extensionFiles, ...Object.keys(extraFiles)], { cwd: stage });
+  execFileSync("zip", ["-X", "-q", "-r", archivePath, ...extensionFiles, "LICENSE.md", ...Object.keys(extraFiles)], { cwd: stage });
   execFileSync("unzip", ["-tq", archivePath]);
   const bytes = await readFile(archivePath);
   checksums.push(`${createHash("sha256").update(bytes).digest("hex")}  ${archiveName}`);

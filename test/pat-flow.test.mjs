@@ -18,7 +18,7 @@ globalThis.fetch = async (url, options) => {
   requests.push({ url, authorization: options.headers.Authorization, method: options.method, redirect: options.redirect });
   return Response.json(url.endsWith("/user") ? (status === 200 ? { login: "octocat" } : { message: "Bad credentials" }) : [], { status });
 };
-await import("../background.js");
+await import("../src/background.js");
 const send = (type, fields = {}, url = origin + "options.html") => new Promise(resolve => messages[0]({ type, ...fields }, { id: "fast-approve", url }, resolve));
 
 test("PAT settings: verify, encrypt, preserve on failure, isolate queues, expire, remove", async () => {

@@ -55,7 +55,7 @@ Every CI run also uploads these files as a short-lived [workflow artifact](https
 1. Download and extract [the latest Chromium ZIP](https://github.com/shubhamcodess/gh-fastapprove/releases/latest/download/fast-approve-chromium.zip).
 2. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
 3. Turn on **Developer mode** and choose **Load unpacked**.
-4. Select the extracted folder containing `manifest.json`.
+4. Select the extracted `src/` folder containing `manifest.json`.
 5. Open the Fast Approve toolbar button and connect your PAT in Settings.
 
 For official store distribution, install from the respective browser store once that listing is published. This project does not claim a store listing is currently available.
@@ -75,7 +75,7 @@ Firefox is not currently supported by the release packages. It needs a separatel
 
 ### Build locally from source
 
-Use the source folder containing [`manifest.json`](manifest.json). For the same ZIP files CI builds, run `npm run package`; output is written to the ignored `dist/` folder. For temporary local loading without downloading a release, follow the browser-specific steps above using the repository root as the extracted folder.
+Use the extension source folder [`src/`](src/), containing [`manifest.json`](src/manifest.json). For the same ZIP files CI builds, run `npm run package`; output is written to the ignored `dist/` folder. For temporary local loading without downloading a release, follow the browser-specific steps above using the [`src/`](src/) folder.
 
 ## Connect to GitHub
 
@@ -121,6 +121,19 @@ Read the [Security Policy](SECURITY.md) and [draft Privacy Notice](PRIVACY.md). 
 | **No tiles on the Actions page** | Check that the extension is enabled and has GitHub site access, then reload the page. The extension targets `github.com`, not self-hosted GitHub Enterprise Server. |
 | **Old plaintext token detected** | Use **Clear old plaintext token**, or save a replacement to remove the legacy value. Revoke the old credential on GitHub if no longer needed. |
 
+## Project structure
+
+```text
+.github/   CI, releases, and dependency updates
+docs/      Product artwork and release guide
+src/       Shippable browser-extension source and manifest
+scripts/   Package, validation, and release checks
+test/      Automated tests
+dist/      Generated ZIPs and checksums (ignored by Git)
+```
+
+`src/` is the unpacked extension directory for local browser installs. CI packages this directory into browser ZIPs and adds the root MIT license. Generated `dist/` files are intentionally excluded from version control and releases are built from the tagged source.
+
 ## Development
 
 **Requirements:** Node.js 20+, npm, and the `zip` / `unzip` command-line utilities for packaging. The runtime uses plain JavaScript, HTML, and CSS.
@@ -134,10 +147,10 @@ If npm is unavailable, run `node scripts/validate-manifest.mjs` and `node --test
 
 | Area | Files |
 | --- | --- |
-| Extension entry points | [Manifest](manifest.json), [toolbar popup](popup.html), [repository injection](content.js) |
-| Queues and UI | [Toolbar dashboard](dashboard.html), [dashboard logic](dashboard.js), [repository styles](tiles.css) |
-| API and authentication | [Background worker](background.js), [PAT vault](vault.js), [token settings](options.html) |
-| History | [Activity ledger](ledger.html), [ledger logic](ledger.js) |
+| Extension entry points | [Manifest](src/manifest.json), [toolbar popup](src/popup.html), [repository injection](src/content.js) |
+| Queues and UI | [Toolbar dashboard](src/dashboard.html), [dashboard logic](src/dashboard.js), [repository styles](src/tiles.css) |
+| API and authentication | [Background worker](src/background.js), [PAT vault](src/vault.js), [token settings](src/options.html) |
+| History | [Activity ledger](src/ledger.html), [ledger logic](src/ledger.js) |
 | Verification and release | [Tests](test/), [manifest validation](scripts/validate-manifest.mjs), [package builder](scripts/package.mjs), [package validation](scripts/validate-packages.mjs), [CI workflow](.github/workflows/ci.yml), [release workflow](.github/workflows/release.yml) |
 
 ## Project policies
