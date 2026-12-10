@@ -19,7 +19,7 @@ if (pkg.version !== manifest.version || lock.version !== manifest.version || loc
 if (tagArg && tagArg !== expectedVersion) throw new Error(`Release tag ${tagArg} does not match manifest version ${manifest.version}.`);
 
 const extensionFiles = [
-  "manifest.json", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
+  "manifest.json", "LICENSE.md", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
   "ledger.html", "ledger.js", "options.html", "options.css", "options.js", "popup.html", "popup.css",
   "popup.js", "tiles.css", "vault.js", "icons"
 ];

@@ -6,7 +6,7 @@ Thanks for helping improve Fast Approve. Start with the [README](README.md) and 
 
 For a non-security issue, include the extension version, browser and version, which view you were using, reproduction steps, and what you expected. Use fake repository names and redact private information from screenshots or responses. Never include tokens, vault passphrases, or workflow secrets. Report security issues privately using the [Security Policy](SECURITY.md).
 
-Before implementing a large UI, permission, or authentication change, discuss its scope with the maintainers. The [license status](LICENSE.md) should be resolved before the project starts accepting public contributions.
+Before implementing a large UI, permission, or authentication change, discuss its scope with the maintainers. Contributions are distributed under the project’s [MIT License](LICENSE.md).
 
 ## Develop and verify locally
 

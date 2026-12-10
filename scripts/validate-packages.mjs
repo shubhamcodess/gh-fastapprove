@@ -7,7 +7,7 @@ import path from "node:path";
 const dist = path.resolve("dist");
 const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
 const expectedFiles = [
-  "manifest.json", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
+  "manifest.json", "LICENSE.md", "background.js", "content.js", "dashboard.html", "dashboard.css", "dashboard.js",
   "ledger.html", "ledger.js", "options.html", "options.css", "options.js", "popup.html", "popup.css",
   "popup.js", "tiles.css", "vault.js", "icons/icon-16.png", "icons/icon-48.png", "icons/icon-128.png"
 ];

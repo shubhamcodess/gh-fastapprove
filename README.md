@@ -130,7 +130,7 @@ npm ci --ignore-scripts
 npm run verify
 ```
 
-If npm is unavailable, run `node scripts/validate-manifest.mjs` and `node --test` from the project root. The test suite uses mocked credentials and does not submit real reviews. The packaging check verifies both ZIP layouts, extension manifests, SHA-256 checksums, and excludes development files. Release publishing also checks that the license, privacy notice, and security-reporting contact have been finalized; see [publication blockers](scripts/validate-release.mjs).
+If npm is unavailable, run `node scripts/validate-manifest.mjs` and `node --test` from the project root. The test suite uses mocked credentials and does not submit real reviews. The packaging check verifies both ZIP layouts, extension manifests, SHA-256 checksums, and excludes development files. Release publishing also checks that the MIT license, privacy notice, and security-reporting contact have been finalized; see [publication blockers](scripts/validate-release.mjs).
 
 | Area | Files |
 | --- | --- |
@@ -150,4 +150,4 @@ If npm is unavailable, run `node scripts/validate-manifest.mjs` and `node --test
 | [Privacy Notice](PRIVACY.md) | What the extension processes and stores (draft) |
 | [Changelog](CHANGELOG.md) | Version history |
 | [Release guide](docs/RELEASING.md) | Versioning, tagging, and release verification |
-| [License status](LICENSE.md) | A public license has not been selected |
+| [MIT License](LICENSE.md) | Copyright and license terms |
